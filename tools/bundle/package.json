@@ -1,0 +1,9 @@
+{
+  "dependencies": {
+    "atob-lite": "2.0.0",
+    "esbuild": "0.25.12",
+    "esptool-js": "0.7.1",
+    "js-md5": "0.8.3",
+    "pako": "2.1.0"
+  }
+}

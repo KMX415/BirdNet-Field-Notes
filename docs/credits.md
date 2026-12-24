@@ -18,6 +18,10 @@
 
 On the test display the image showed horizontal streaks at regular row intervals. The local driver resets the buffer counter at frame boundaries, counts transfers, and restarts DMA only on a mismatch or explicit request. See Espressif’s fixes for [buffer index synchronization](https://github.com/espressif/esp-idf/commit/e047a35949fd34ce701a7839be8a8b7371666d5e) and [unexpected end-of-frame counts](https://github.com/espressif/esp-idf/commit/fd1b577c2c593e5de89de45d2a5e2543209e1021).
 
+## Browser installer
+
+The installer uses [Espressif's esptool-js](https://github.com/espressif/esptool-js) over [Web Serial](https://developer.mozilla.org/en-US/docs/Web/API/Web_Serial_API). Its [self-hosted bundle and notices](vendor/LICENSES.txt) include pako, atob-lite and js-md5. The [build recipe](../tools/README.md) uses esbuild. Prebuilt boot and application images include compiled components of Arduino-ESP32, ESP-IDF and LovyanGFX, which retain their upstream terms.
+
 ## Images and licensing
 
 The [screenshot](field-notes.jpg) includes [Poecile-atricapilla-001.jpg by Mdf](https://commons.wikimedia.org/wiki/File:Poecile-atricapilla-001.jpg) from Wikimedia Commons, scaled with blurred side extensions. The screenshot is distributed under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Other photos are fetched at runtime through the station's [Wikimedia Commons](https://commons.wikimedia.org/) or [Flickr](https://www.flickr.com/) image provider. Their individual licenses apply.

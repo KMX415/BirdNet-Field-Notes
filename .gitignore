@@ -4,6 +4,11 @@
 __pycache__/
 *.pyc
 *.bin
+!docs/firmware/firmware.bin
+!docs/firmware/bootloader.bin
+!docs/firmware/partitions.bin
+!docs/firmware/boot_app0.bin
+node_modules/
 *.elf
 *.map
 *.db

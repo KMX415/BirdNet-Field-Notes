@@ -1,2 +1,4 @@
 * text=auto eol=lf
 *.jpg binary
+*.bin binary
+docs/vendor/esptool.js -text linguist-vendored

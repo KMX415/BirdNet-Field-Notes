@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>BirdNet Field Notes · USB installer</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="installer.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+  <a class="brand" href="./"><svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><path d="M4 16v6m6-13v20m6-26v32m6-22v12m6-17v22m6-15v8"/></svg>BirdNet Field Notes</a>
+  <nav><a href="https://github.com/KMX415/BirdNet-Field-Notes/blob/main/station/README.md">Pi setup ↗</a><a href="https://github.com/KMX415/BirdNet-Field-Notes">GitHub ↗</a></nav>
+</div></header>
+<main class="wrap">
+  <section class="intro">
+    <div class="kicker">CROWPANEL ADVANCE &nbsp; / &nbsp; 7″ ESP32-S3</div>
+    <h1>Install Field Notes</h1>
+    <p>Connect your display with a USB data cable. Install the firmware, then point it at your BirdNET Pi.</p>
+  </section>
+  <div class="layout">
+    <div class="showcase">
+      <figure><div class="bezel"><img width="800" height="480" src="field-notes.jpg" alt="Field Notes showing a Black-capped Chickadee and recent bird visits"></div>
+      <figcaption>800 × 480 touchscreen <span>Photo by <a href="https://commons.wikimedia.org/wiki/File:Poecile-atricapilla-001.jpg">Mdf</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></span></figcaption></figure>
+      <div class="tip"><strong>Before you start</strong>
+      <p>Run the <a href="https://github.com/KMX415/BirdNet-Field-Notes/blob/main/station/README.md">display service on your Pi</a>. Check the preview at <code>http://&lt;pi-address&gt;:8787/</code> from another device on the same network.</p></div>
+    </div>
+    <section class="card" aria-label="USB installer">
+      <div class="tabs" role="group" aria-label="Choose a task">
+        <button id="flashTab" aria-pressed="true">1 &nbsp; Install</button>
+        <button id="setupTab" aria-pressed="false">2 &nbsp; Wi-Fi &amp; Pi</button>
+      </div>
+      <div id="unsupported" hidden><h2>Use a desktop browser</h2><p>Open this page in Chrome or Edge on a computer with USB access. If you're in an app, copy the address into your browser.</p><a href="https://github.com/KMX415/BirdNet-Field-Notes/tree/main/firmware">Manual installation ↗</a></div>
+      <noscript>This installer needs JavaScript and Web Serial. Use Chrome or Edge on a computer.</noscript>
+      <div id="install" hidden>
+        <h2>Connect your display</h2>
+        <p>Choose the USB serial port that appeared when you plugged in the panel. You’ll review the detected chip before writing.</p>
+        <div id="board">Elecrow Advance 7″ &nbsp;·&nbsp; 16 MB flash &nbsp;·&nbsp; 8 MB PSRAM</div>
+        <label id="confirmRow" hidden><input type="checkbox" id="confirm">This is my CrowPanel Advance 7″ (V1.3–V1.5). I’m ready to replace its firmware.</label>
+        <button class="primary" id="connect">Connect display</button>
+        <button class="primary" id="write" hidden disabled>Install firmware</button>
+        <button class="secondary" id="cancel" hidden>Disconnect</button>
+      </div>
+      <div id="setup" hidden>
+        <h2>Connect to BirdNET</h2>
+        <p>Settings go directly to the panel over USB. They stay on the device. No Pi login is needed.</p>
+        <div class="pair"><label>Pi address<input type="text" id="host" autocomplete="off" placeholder="birdnetpi.local" maxlength="253" spellcheck="false"></label>
+        <label>Port<input id="port" type="number" min="1" max="65535" value="8787"></label></div>
+        <label>2.4 GHz Wi-Fi name<input id="ssid" type="text" autocomplete="off" spellcheck="false" autocapitalize="none"></label>
+        <label>Wi-Fi password<input id="password" type="password" autocomplete="off"></label>
+        <button class="primary" id="save">Send settings over USB</button>
+      </div>
+      <progress id="progress" max="100" value="0" hidden></progress>
+      <div id="status" role="status" aria-live="polite"></div>
+      <details><summary>Connection help</summary>
+        <p>Close serial monitors and other flashing tabs. Use a cable that carries data and select the panel’s CH340 or USB serial port. If the bootloader won’t respond, hold BOOT, tap RESET, release BOOT and connect again.</p>
+        <p>For an existing install, choose Wi-Fi &amp; Pi. Older firmware may need an update first. Use the Pi’s LAN IP if its hostname doesn’t resolve. For the full procedure, see the <a href="https://github.com/KMX415/BirdNet-Field-Notes/tree/main/firmware">firmware guide</a>.</p>
+      </details>
+    </section>
+  </div>
+</main>
+<footer class="wrap bar"><span>BirdNet Field Notes · <span id="version">USB installer</span></span><a href="https://github.com/KMX415/BirdNet-Field-Notes/blob/main/docs/credits.md">Credits &amp; licenses ↗</a></footer>
+</body>
+</html>

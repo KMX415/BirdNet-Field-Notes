@@ -6,13 +6,14 @@
 #include <LovyanGFX.hpp>
 #include <esp_lcd_panel_rgb.h>
 #include <esp_lcd_panel_ops.h>
+#include "SetupProtocol.h"
 #if __has_include("station.h")
 #include "station.h"
 #else
 #include "station.example.h"
 #endif
 
-static const String frameEndpoint = String("http://") + BIRDPANEL_HOST + ":" + BIRDPANEL_PORT + "/frame/";
+static String frameEndpoint;
 lgfx::LGFX_Sprite lcd;
 extern "C" { extern volatile uint32_t field_frames,field_resyncs,field_last_blocks; }
 esp_lcd_panel_handle_t display=nullptr;
@@ -57,6 +58,75 @@ bool readTouch(uint16_t *x,uint16_t *y){
 }
 Preferences prefs;
 String ssid, password, tag;
+fieldnotes::Profile profile{};
+
+void loadProfile(){
+ if(prefs.getBytesLength("profile1")!=sizeof(profile) ||
+    prefs.getBytes("profile1",&profile,sizeof(profile))!=sizeof(profile)){
+  // Older displays saved just the Wi-Fi settings under separate keys.
+  strlcpy(profile.host,BIRDPANEL_HOST,sizeof(profile.host));
+  snprintf(profile.port,sizeof(profile.port),"%u",(unsigned)BIRDPANEL_PORT);
+  prefs.getString("ssid").toCharArray(profile.ssid,sizeof(profile.ssid));
+  prefs.getString("pw").toCharArray(profile.password,sizeof(profile.password));
+ }
+ ssid=profile.ssid;
+ password=profile.password;
+ frameEndpoint=String("http://")+profile.host+":"+profile.port+"/frame/";
+}
+
+void handleCommand(char *line){
+ if(!strcmp(line,"INFO1")){Serial.println("FIELDNOTES 1");return;}
+ const bool legacy=!strncmp(line,"JOIN ",5);
+ fieldnotes::Profile next{};
+ bool valid=false;
+ if(legacy){
+  char *key=strchr(line+5,'\t');
+  if(key && key>line+5 && key-(line+5)<=32 && strlen(key+1)<=64){
+   *key++=0;
+   strcpy(next.host,profile.host);
+   strcpy(next.port,profile.port);
+   strcpy(next.ssid,line+5);
+   strcpy(next.password,key);
+   valid=true;
+  }
+ }else if(!strncmp(line,"SETUP1",6)){
+  valid=fieldnotes::parseSetup(line,next);
+ }else return;
+ fieldnotes::Profile check{};
+ if(!valid || prefs.putBytes("profile1",&next,sizeof(next))!=sizeof(next) ||
+    prefs.getBytes("profile1",&check,sizeof(check))!=sizeof(check) ||
+    memcmp(&next,&check,sizeof(next))){
+  Serial.println(legacy?"Wi-Fi save failed":"SETUP1 ERROR");
+  return;
+ }
+ if(strcmp(next.ssid,profile.ssid) && prefs.isKey("goodAP"))prefs.remove("goodAP");
+ if(prefs.isKey("ssid"))prefs.remove("ssid");
+ if(prefs.isKey("pw"))prefs.remove("pw");
+ Serial.println(legacy?"Wi-Fi saved":"SETUP1 OK");
+ Serial.flush();
+ ESP.restart();
+}
+
+void pollSetup(){
+ // Wait for the LF before committing anything, even if USB delivers fragments.
+ static char line[720];
+ static size_t used=0;
+ static bool invalid=false;
+ while(Serial.available()){
+  int c=Serial.read();
+  if(c<0)break;
+  if(c=='\n'){
+   if(used && line[used-1]=='\r')--used;
+   line[used]=0;
+   if(invalid)Serial.println("SETUP1 ERROR");
+   else handleCommand(line);
+   memset(line,0,used);
+   used=0;
+   invalid=false;
+  }else if(!c || used>=sizeof(line)-1)invalid=true;
+  else line[used++]=char(c);
+ }
+}
 uint8_t *frame;
 uint8_t *fastFrame=nullptr;
 constexpr size_t fastSize=120*1024;
@@ -92,6 +162,7 @@ void status(const char* msg){
  lcd.setTextSize(2);lcd.drawString(msg,36,242);
 }
 void setup(){
+ Serial.setRxBufferSize(1024);
  Serial.begin(115200);Wire.begin(15,16);delay(150);
  for(int i=0;i<8;i++){
   Wire.beginTransmission(0x5d);if(!Wire.endTransmission()){touchReady=true;break;}
@@ -99,7 +170,7 @@ void setup(){
  }
  command(16);delay(50);command(0);Wire.setClock(400000);
  startDisplay();frame=(uint8_t*)ps_malloc(256000);
- prefs.begin("birdpanel",false);ssid=prefs.getString("ssid");password=prefs.getString("pw");
+ prefs.begin("birdpanel",false);loadProfile();
  WiFi.mode(WIFI_STA);WiFi.setSleep(false);WiFi.setAutoReconnect(true);
  uint8_t ap[6];
  if(ssid.length()){
@@ -135,16 +206,7 @@ void loop(){
   reported=millis();
   Serial.printf("Frame sync: %lu scans %lu recoveries %lu blocks\n",(unsigned long)field_frames,(unsigned long)field_resyncs,(unsigned long)field_last_blocks);
  }
- if(Serial.available()){
-  String s=Serial.readStringUntil('\n');int i=s.indexOf('\t');
-  if(s.endsWith("\r"))s.remove(s.length()-1);
-  if(s.startsWith("JOIN ")&&i>5&&i<=37&&s.length()-i-1<=64){
-   prefs.putString("ssid",s.substring(5,i));prefs.putString("pw",s.substring(i+1));
-   if(prefs.getString("ssid")==s.substring(5,i)&&prefs.getString("pw")==s.substring(i+1)){
-    Serial.println("Wi-Fi saved");Serial.flush();ESP.restart();
-   }else Serial.println("Wi-Fi save failed");
-  }
- }
+ pollSetup();
  bool connected=WiFi.status()==WL_CONNECTED;
  if(connected!=wifiUp){
   wifiUp=connected;due=0;

@@ -49,7 +49,7 @@ def provision(device):
             raise RuntimeError("No BirdPanel startup message. No settings sent. Check the port and firmware.")
         port.write(packet)
         port.flush()
-        if wait_for(port, [b"Wi-Fi saved", b"Wi-Fi save failed"], 10) != b"Wi-Fi saved":
+        if wait_for(port, [b"Wi-Fi saved", b"Wi-Fi save failed"], 30) != b"Wi-Fi saved":
             raise RuntimeError("The display did not confirm that the Wi-Fi settings were saved.")
         print("Settings saved. Waiting for the display to reconnect.")
         if not wait_for(port, [b"Wi-Fi up "], 45):
