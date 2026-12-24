@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Field Notes · BirdNET</title>
+  <style>
+    body { margin: 0; background: #081816; display: grid; place-items: center; min-height: 100dvh; }
+    img { width: min(100vw, 166.66vh, 800px); cursor: pointer; }
+    #warning { position: fixed; top: 10px; color: #ffce92; font: 16px system-ui; }
+  </style>
+</head>
+<body>
+  <img width="800" style="aspect-ratio: 5 / 3" alt="BirdNET live display. Tap a recent visit to inspect it, or tap the photo to return.">
+  <span id="warning" role="status"></span>
+  <script>
+    const panel = document.querySelector('img');
+    const warning = document.getElementById('warning');
+    let page = 0, until = 0, timer;
+
+    // Poll only after the previous image has loaded. A cold photo may need several seconds.
+    function update() {
+      clearTimeout(timer);
+      if (Date.now() > until) page = 0;
+      panel.src = '/frame/' + page + '?t=' + Date.now();
+    }
+    function complete(message) {
+      warning.textContent = message;
+      timer = setTimeout(update, 3000);
+    }
+    panel.onclick = event => {
+      const x = event.offsetX * 800 / panel.width;
+      const y = event.offsetY * 480 / panel.height;
+      page = x >= 495 && y >= 105 && y < 425 ? 1 + Math.floor((y - 105) / 80) : 0;
+      until = Date.now() + 20000;
+      update();
+    };
+    panel.onerror = () => complete('Station unavailable · retrying');
+    panel.onload = () => complete('');
+    update();
+  </script>
+</body>
+</html>

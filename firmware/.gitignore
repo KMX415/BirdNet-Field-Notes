@@ -1,0 +1,5 @@
+.pio/
+.vscode/
+include/station.h
+__pycache__/
+.venv/

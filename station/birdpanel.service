@@ -1,0 +1,13 @@
+[Unit]
+Description=Field Notes BirdNET display
+
+[Service]
+WorkingDirectory=%h/birdpanel
+EnvironmentFile=-%h/birdpanel/station.env
+ExecStart=%h/birdpanel/.venv/bin/python -B -u %h/birdpanel/panel.py
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=true
+
+[Install]
+WantedBy=default.target
